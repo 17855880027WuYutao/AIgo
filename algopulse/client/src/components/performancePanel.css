@@ -1,0 +1,17 @@
+.performance-content { display: grid; gap: 10px; }
+.performance-content > .quiet-button { justify-self: start; }
+.performance-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.performance-metrics button { display: grid; min-width: 0; gap: 3px; text-align: left; border: 1px solid var(--line); padding: 8px; border-radius: 7px; color: var(--muted); }
+.performance-metrics button[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.performance-metrics button span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
+.performance-metrics button strong { font: 650 clamp(13px, 2vw, 20px) "Cascadia Mono", Consolas, monospace; }
+.performance-plot figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.performance-axis { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; font-size: 10px; color: var(--soft); }
+.performance-ticks { display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 19px; }
+.performance-bars { display: flex; height: 106px; gap: 3px; background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 42px); }
+.performance-bars li { position: relative; flex: 1; height: 85px; display: flex; align-items: flex-end; justify-content: center; }
+.performance-bars li span { width: min(65%, 25px); border-radius: 3px 3px 0 0; background: var(--accent); opacity: .83; }
+.performance-bars li:hover span { opacity: 1; }
+.performance-bars li small { position: absolute; bottom: -17px; }
+.performance-reference { padding: 6px 8px; border-inline-start: 2px solid var(--accent); background: var(--layer); display: grid; gap: 4px; font-size: 11px; }
+.performance-reference > div { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--accent); }

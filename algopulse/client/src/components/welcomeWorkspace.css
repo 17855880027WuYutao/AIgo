@@ -1,0 +1,37 @@
+.welcome-workspace {
+  display: grid; grid-template-columns: minmax(390px, 35%) 1fr; min-height: 100dvh;
+  background: #f7f5ef; color: #282620; color-scheme: light;
+  font-family: "Instrument Sans", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+.welcome-entry { padding: clamp(30px, 6.5vw, 112px); display: flex; flex-direction: column; justify-content: space-between; gap: 45px; }
+.welcome-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; letter-spacing: -.035em; }
+.welcome-brand span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #973d26; background: #f0e3d4; }
+.welcome-content { width: min(100%, 330px); }
+.welcome-content h1 { font-size: clamp(32px, 3.8vw, 54px); letter-spacing: -.06em; font-weight: 740; line-height: 1.2; }
+.welcome-content p { font-size: 14px; color: #63594e; line-height: 1.7; margin: 12px 0 32px; }
+.welcome-content form { display: grid; gap: 15px; }
+.welcome-content label { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; }
+.welcome-content label span { font-size: 11px; color: #686153; font-weight: 450; }
+.welcome-content input { grid-column: 1 / -1; border: 1px solid #d9d0c3; border-radius: 7px; padding: 10px 12px; background: #fdfbf6; width: 100%; }
+.welcome-content :is(button,input,a):focus-visible { outline: 2px solid #a4492c; }
+.welcome-content button { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 9px 12px; border-radius: 7px;
+  background: #9b402b; color: #fff8ed; font-size: 13px; font-weight: 650; }
+.welcome-content button svg { transition: transform 210ms cubic-bezier(.2,.75,.2,1); }
+.welcome-content button:hover svg { transform: translateX(3px); }
+.welcome-classic { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; color: #645d50; font-size: 12px; }
+.welcome-classic:hover { color: #993f2b; }
+.welcome-water-field { position: relative; isolation: isolate; min-width: 0; overflow: hidden;
+  background: radial-gradient(ellipse at 67% 71%, #bc8947, transparent 49%), linear-gradient(135deg, #1f3a35, #12241e 64%, #19191a); }
+.welcome-water { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.welcome-water[data-rendered="true"] { opacity: 1; }
+.welcome-water-hint { position: absolute; bottom: clamp(15px, 4vw, 40px); right: clamp(15px, 4vw, 40px);
+  border: 1px solid #fff0bb36; border-radius: 99px; background: #161c19a9; color: #f1e4c6;
+  padding: 6px 10px; font-size: 11px; pointer-events: none; }
+@media (max-width: 760px) {
+  .welcome-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(215px, 1fr); }
+  .welcome-entry { padding: 25px 23px; gap: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-content button svg { transition: none; }
+  .welcome-water-hint { display: none; }
+}

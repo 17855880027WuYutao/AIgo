@@ -1,0 +1,48 @@
+.canvas-tutorial-welcome {
+  position: fixed; inset: 0; margin: auto; width: min(435px, calc(100vw - 32px)); max-height: calc(100dvh - 28px);
+  padding: 25px; border-radius: 16px; color: var(--ink); overflow: auto;
+}
+.canvas-tutorial-welcome::backdrop { background: rgb(24 19 15 / .34); backdrop-filter: blur(3px); }
+.tutorial-welcome-icon {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px;
+  color: var(--accent); background: var(--accent-soft);
+}
+.canvas-tutorial-welcome h2 { margin: 12px 0 7px; font-size: 23px; font-weight: 730; letter-spacing: -.024em; }
+.canvas-tutorial-welcome p { margin-bottom: 10px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.canvas-tutorial-welcome .tutorial-privacy { font-size: 12px; }
+.tutorial-close { position: absolute; top: 9px; right: 9px; }
+.tutorial-welcome-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; }
+.canvas-tutorial-guide {
+  position: absolute; left: 50%; bottom: calc(max(var(--side), env(safe-area-inset-bottom)) + 96px); translate: -50% 0;
+  z-index: 7; width: min(388px, calc(100vw - 36px)); border-radius: 13px; padding: 9px 12px 12px;
+  color: var(--ink);
+}
+.tutorial-step-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+.tutorial-step-heading > span { display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: 12px; font-weight: 650; }
+.tutorial-step-heading .canvas-icon { width: 27px; height: 26px; }
+.canvas-tutorial-guide h2 { font-size: 16px; font-weight: 690; line-height: 1.45; }
+.canvas-tutorial-guide p { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.canvas-tutorial-guide > button { display: flex; align-items: center; gap: 6px; margin: 8px 0 0 auto; min-height: 27px; padding: 3px 8px; font-size: 12px; }
+.canvas-workspace[data-tutorial-port="output"] [data-component="tutorial-count"] [data-port="out"],
+.canvas-workspace[data-tutorial-port="input"] [data-component="tutorial-summary"] [data-port="in"] {
+  opacity: 1; pointer-events: auto;
+}
+.canvas-workspace[data-tutorial-port="output"] [data-component="tutorial-count"] [data-port="out"]::after,
+.canvas-workspace[data-tutorial-port="input"] [data-component="tutorial-summary"] [data-port="in"]::after {
+  background: var(--accent); box-shadow: 0 0 0 4px var(--surface-solid), 0 0 0 7px var(--accent-soft);
+}
+.canvas-workspace[data-tutorial-port="output"] [data-component="tutorial-count"] [data-port="out"]::before,
+.canvas-workspace[data-tutorial-port="input"] [data-component="tutorial-summary"] [data-port="in"]::before {
+  content: ""; position: absolute; inset: -6px;
+}
+.canvas-workspace:is([data-tutorial-step="group"], [data-tutorial-step="inspect"], [data-tutorial-step="fix"]) [data-component="tutorial-square"],
+.canvas-workspace[data-tutorial-step="group"] [data-component="tutorial-count"],
+.canvas-workspace:is([data-tutorial-step="run"], [data-tutorial-step="verify"]) .canvas-run [aria-label="运行连线"],
+.canvas-workspace[data-tutorial-step="trace"] .result-tabs button:last-child,
+.board-param-choice[data-tutorial-target="true"] {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px var(--accent-soft);
+}
+.board-param-choice[data-tutorial-target="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (max-width: 650px) {
+  .canvas-tutorial-guide { bottom: calc(max(var(--side), env(safe-area-inset-bottom)) + 61px); }
+}

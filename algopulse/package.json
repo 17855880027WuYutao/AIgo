@@ -1,0 +1,14 @@
+{
+  "name": "algopulse",
+  "version": "1.0.0",
+  "description": "AlgoPulse 智脉 — 基于动态执行轨迹可视化与认知断点诊断的防代写 AI 编程伴学平台",
+  "private": true,
+  "scripts": {
+    "dev:server": "npm --prefix server run start",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "node scripts/dev.js",
+    "build": "npm --prefix client run build",
+    "benchmark": "python3 scripts/run_benchmark.py",
+    "start": "node server/index.js"
+  }
+}
