@@ -13,13 +13,22 @@ AlgoPulse 是 Python 算法学习画布，支持独立运行函数与完整脚�
 
 ## 快速启动
 
+### Windows 一键启动
+
+从 [Windows 发行页](https://github.com/17855880027WuYutao/AIgo/releases/tag/v1.0.0-windows) 下载 `AlgoPulse-Windows-x64.exe`，双击后会自动在默认浏览器打开画布。支持 64 位 Windows 10 和 11，应用已内置 Node.js 和 Python。右下角托盘菜单可以重新打开画布或退出服务。
+
+桌面版使用固定的 [本机画布地址](http://127.0.0.1:17852/?workspace=canvas&view=home)。旧地址上的画布可先导出 `.algopulse` 文件，再在新地址的主页导入。
+
+### 从源码启动
+
+安装 Node.js 和 Python，在仓库根目录打开终端并进入 `algopulse`。Windows PowerShell 可按以下方式启动。
+
 ```powershell
 cd algopulse
-npm --prefix server ci
-npm --prefix client ci
-# Windows 若 python3 无法运行，使用实际解释器路径
-$env:ALGOPULSE_PYTHON = "C:/Path/To/python.exe"
-npm run dev
+npm.cmd --prefix server ci
+npm.cmd --prefix client ci
+$env:ALGOPULSE_PYTHON = (py -3 -c "import sys; print(sys.executable)").Trim()
+npm.cmd run dev
 ```
 
-启动后进入 [画布主页](http://localhost:5173/?workspace=canvas&view=home)。可以从帮助启动多函数教程。生产构建、使用步骤与常见问题请见 [使用说明书](docs/AlgoPulse-使用说明书.md)。
+`py` 需要 Python 安装器提供的启动器。如果电脑已有其他 Python 环境，可将 `ALGOPULSE_PYTHON` 设置为该解释器的完整路径。启动后打开 [开发版画布](http://localhost:5173/?workspace=canvas&view=home)。平台启动步骤与构建方式见 [使用说明书](docs/AlgoPulse-使用说明书.md)。

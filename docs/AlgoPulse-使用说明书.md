@@ -9,26 +9,39 @@
 
 ## 1. 在电脑上启动
 
+### Windows 一键启动
+
+从 [Windows 发行页](https://github.com/17855880027WuYutao/AIgo/releases/tag/v1.0.0-windows) 下载 `AlgoPulse-Windows-x64.exe`，双击即可启动。程序内置 Node.js 与 Python，首次打开会解包运行组件。启动后默认浏览器进入画布主页。重复打开 EXE 会连接已有服务。通过任务栏右下角托盘图标的「退出 AlgoPulse」停止服务。
+
+桌面版的画布保存在 `http://127.0.0.1:17852` 对应的浏览器存储空间。若以前使用开发版，可在原地址导出 `.algopulse`，再打开桌面版主页导入。在线助教的 API 密钥需要按使用者自己的配置填写。
+
+### 从源码启动
+
 建议使用 Node.js 22 LTS、npm 和 Python 3.11 或更新版本。本项目的前端和后端依赖由 npm 安装，执行和诊断使用仓库内的 Python 代码。
 
 在仓库根目录打开终端并进入项目目录。开发启动会同时运行前端与后端。
 
 ```powershell
 cd algopulse
-npm --prefix server ci
-npm --prefix client ci
-# Windows 若 python3 无法运行，填自己电脑上可用的解释器路径
-$env:ALGOPULSE_PYTHON = "C:/Path/To/python.exe"
-npm run dev
+npm.cmd --prefix server ci
+npm.cmd --prefix client ci
+$env:ALGOPULSE_PYTHON = (py -3 -c "import sys; print(sys.executable)").Trim()
+npm.cmd run dev
 ```
 
-如果系统里的 `python3` 能使用，可以跳过上面的解释器路径设置。在 macOS 或 Linux 上需要指定路径时，可在 Bash 中执行 `export ALGOPULSE_PYTHON=/path/to/python3`。开发模式访问 [画布主页](http://localhost:5173/?workspace=canvas&view=home)。如果终端显示前端换用了其他端口，以终端地址为准。
+如果 Windows 已经有可用的 Python 解释器，可将 `ALGOPULSE_PYTHON` 设为其完整路径。在 macOS 或 Linux 上使用 `npm`，并在需要时执行 `export ALGOPULSE_PYTHON=/path/to/python3`。开发模式访问 [画布主页](http://localhost:5173/?workspace=canvas&view=home)。如果终端显示前端换用了其他端口，以终端地址为准。
 
 构建版可用下面的命令启动，默认由后端同时提供页面和 API。完成后访问 [构建版画布主页](http://localhost:3001/?workspace=canvas&view=home)。
 
 ```bash
 npm run build
 npm start
+```
+
+在装有 Node.js 和 npm 的 64 位 Windows 上，可以在仓库根目录重建一键启动器。
+
+```powershell
+powershell -NoProfile -File .\algopulse\scripts\windows\build.ps1 -OutputPath .\AlgoPulse-Windows-x64.exe
 ```
 
 ## 2. 建立第一张画布

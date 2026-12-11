@@ -14,10 +14,11 @@ function runPythonScript(scriptName, payload, timeoutMs = 5000) {
   return new Promise((resolve, reject) => {
     const scriptPath = path.join(TRACER_DIR, scriptName);
     const python = process.env.ALGOPULSE_PYTHON || 'python3';
-    const child = spawn(python, [scriptPath], {
+    const child = spawn(python, ['-X', 'utf8', scriptPath], {
       env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
       cwd: TRACER_DIR,
       stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true,
     });
 
     let stdout = '';

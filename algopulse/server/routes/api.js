@@ -6,7 +6,7 @@ const { analyzeTelemetry } = require('../services/telemetryAnalyzer');
 const router = express.Router();
 
 router.get('/health', (req, res) => {
-  res.json({ ok: true, service: 'algopulse-server', timestamp: Date.now() });
+  res.json({ ok: true, service: 'algopulse-server', desktop: process.env.ALGOPULSE_DESKTOP === '1', timestamp: Date.now() });
 });
 
 router.get('/problems', async (req, res) => {
