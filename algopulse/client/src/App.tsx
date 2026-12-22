@@ -13,6 +13,7 @@ import { CanvasWorkspace, type CanvasPanel } from './components/CanvasWorkspace'
 import { CanvasDocumentDialog, CanvasHome, CanvasMoveDialog } from './components/CanvasHome';
 import { downloadCanvasFile, type CanvasFile } from './components/canvasFile';
 import { canvasMarkupStorageKey, readMarkups } from './components/canvasMarkups';
+import { createPresetLibrary, PRESET_LIBRARY_KEY } from './components/canvasPresets';
 import { CanvasTutorialWelcome } from './components/CanvasTutorialGuide';
 import { createCanvasTutorial, hasTutorialConnection, TUTORIAL_ROOT, TUTORIAL_SEEN_KEY, TUTORIAL_SQUARE, TUTORIAL_SUMMARY,
   type TutorialSession, type TutorialStep } from './components/canvasTutorial';
@@ -73,7 +74,46 @@ function readStudy() {
 export function App({ canvas = false, openTutorial = false, initialCanvasHome = false }: {
   canvas?: boolean; openTutorial?: boolean; initialCanvasHome?: boolean;
 }) {
-  const [firstStudy] = useState(readStudy);
+  const [startup] = useState(() => {
+    const study = readStudy();
+    const documents = canvas ? readStorage<CanvasDocument[]>(DOCUMENTS_KEY, []) : [];
+    const folders = canvas ? readStorage<CanvasFolder[]>(FOLDERS_KEY, []) : [];
+    const boards = canvas ? readStorage<Record<string, FunctionBoard>>(BOARDS_KEY, {}) : {};
+    const seed = canvas && !readStorage(PRESET_LIBRARY_KEY, false) ? createPresetLibrary() : undefined;
+    if (!seed) return { study, documents, folders, boards, seed };
+    // Keep existing documents and reuse empty slots when upgrading an existing library.
+    const folderIds = new Map(seed.folders.map((folder) => {
+      const existing = folders.find((item) => item.name.replace(/\s/g, '') === folder.name.replace(/\s/g, ''));
+      return [folder.id, existing?.id ?? folder.id];
+    }));
+    const newFolders = seed.folders.filter((folder) => folderIds.get(folder.id) === folder.id && !folders.some((item) => item.id === folder.id));
+    const used = new Set<string>();
+    const installed = seed.documents.map((document) => {
+      const folderId = document.folderId ? folderIds.get(document.folderId) : undefined;
+      const empty = documents.find((item) => !used.has(item.id) && item.folderId === folderId
+        && (folderId || /^画布\s*6$/.test(item.name))
+        && !(study.drafts[item.id]?.code.trim() || boards[`${item.id}:custom`]?.blocks.length)
+        && (() => {
+          const marks = readMarkups(canvasMarkupStorageKey(`${item.id}:custom`));
+          return !marks.notes.length && !marks.strokes.length;
+        })());
+      const id = empty?.id ?? document.id;
+      used.add(id);
+      study.drafts[id] = seed.drafts[document.id];
+      boards[`${id}:custom`] = seed.boards[`${document.id}:custom`];
+      if (id !== document.id) seed.markups[`${id}:custom`] = seed.markups[`${document.id}:custom`];
+      return { ...document, id, folderId };
+    });
+    const legacyDraft = study.drafts[study.selection.id];
+    const legacyBoard = boards[study.selection.id === CUSTOM ? `${CUSTOM}:custom` : `${study.selection.id}:${study.selection.mode}`];
+    if (!legacyDraft?.code.trim() && !legacyBoard?.blocks.length && !study.drafts[CUSTOM]?.code.trim()) {
+      study.selection = { id: CUSTOM, mode: 'practice' };
+      study.drafts[CUSTOM] = EMPTY_CANVAS_DRAFT;
+    }
+    return { study, documents: [...documents.filter((item) => !used.has(item.id)), ...installed],
+      folders: [...folders, ...newFolders], boards, seed };
+  });
+  const firstStudy = startup.study;
   const [selection, setSelection] = useState(firstStudy.selection);
   const [drafts, setDrafts] = useState(firstStudy.drafts);
   const [demoDrafts, setDemoDrafts] = useState<Record<string, Draft>>({});
@@ -92,12 +132,11 @@ export function App({ canvas = false, openTutorial = false, initialCanvasHome = 
   const [movingDocument, setMovingDocument] = useState<CanvasDocument>();
   const [tutorial, setTutorial] = useState<TutorialSession>();
   const [tutorialWelcome, setTutorialWelcome] = useState<'first' | 'help' | null>(() =>
-    !canvas ? null : openTutorial ? 'help' : initialCanvasHome ? null
-      : !readStorage(TUTORIAL_SEEN_KEY, false) && !readStorage('algopulse_even_square_demo_ready', false) ? 'first' : null);
+    !canvas ? null : openTutorial ? 'help' : !readStorage(TUTORIAL_SEEN_KEY, false) ? 'first' : null);
   const beforeTutorial = useRef<{ componentId: string; panel: CanvasPanel | null }>();
-  const [boards, setBoards] = useState(() => canvas ? readStorage<Record<string, FunctionBoard>>(BOARDS_KEY, {}) : {});
-  const [canvasDocuments, setCanvasDocuments] = useState(() => canvas ? readStorage<CanvasDocument[]>(DOCUMENTS_KEY, []) : []);
-  const [canvasFolders, setCanvasFolders] = useState(() => canvas ? readStorage<CanvasFolder[]>(FOLDERS_KEY, []) : []);
+  const [boards, setBoards] = useState(startup.boards);
+  const [canvasDocuments, setCanvasDocuments] = useState(startup.documents);
+  const [canvasFolders, setCanvasFolders] = useState(startup.folders);
   const [canvasLibrary, setCanvasLibrary] = useState(() => canvas ? readStorage(CANVAS_LIBRARY_KEY, EMPTY_CANVAS_LIBRARY) : EMPTY_CANVAS_LIBRARY);
   const [activeDocumentId, setActiveDocumentId] = useState(() => canvas ? readStorage<string | null>(ACTIVE_DOCUMENT_KEY, null) : null);
   const [componentId, setComponentId] = useState(ROOT_COMPONENT);
@@ -203,6 +242,18 @@ export function App({ canvas = false, openTutorial = false, initialCanvasHome = 
   useEffect(() => { if (canvas) saveStorage(FOLDERS_KEY, canvasFolders); }, [canvas, canvasFolders]);
   useEffect(() => { if (canvas) saveStorage(CANVAS_LIBRARY_KEY, canvasLibrary); }, [canvas, canvasLibrary]);
   useEffect(() => {
+    if (!startup.seed || readStorage(PRESET_LIBRARY_KEY, false)) return;
+    for (const [scope, markups] of Object.entries(startup.seed.markups)) {
+      const key = canvasMarkupStorageKey(scope);
+      const existing = readMarkups(key);
+      if (!existing.notes.length && !existing.strokes.length) saveStorage(key, markups);
+    }
+    saveStorage(PRESET_LIBRARY_KEY, true);
+  }, [startup]);
+  useEffect(() => {
+    if (tutorialWelcome === 'first') saveStorage(TUTORIAL_SEEN_KEY, true);
+  }, [tutorialWelcome]);
+  useEffect(() => {
     if (!canvas) return;
     function syncView() {
       const params = new URLSearchParams(window.location.search);
@@ -253,6 +304,7 @@ export function App({ canvas = false, openTutorial = false, initialCanvasHome = 
     resetRun();
     setComponentId(ROOT_COMPONENT);
     setCanvasPanel(null);
+    changeCanvasView(false);
     setTutorial(createCanvasTutorial());
   }
 
@@ -623,7 +675,7 @@ export function App({ canvas = false, openTutorial = false, initialCanvasHome = 
         if (typeof summary?.['合计'] === 'number') {
           advanceTutorial('run', 'inspect');
           if (summary['合计'] === 56 && summary['数量'] === 3 && JSON.stringify(summary['平方结果']) === '[4,16,36]') {
-            advanceTutorial('verify', 'done');
+            advanceTutorial('verify', 'assistant');
           }
         }
       }
@@ -835,12 +887,17 @@ export function App({ canvas = false, openTutorial = false, initialCanvasHome = 
         onOpen={openFromHome} onNew={() => setDocumentDialog({})} onRename={(document) => setDocumentDialog({ document })}
         onFolder={(folder) => changeCanvasView(true, folder)} onNewFolder={() => setFolderDialog({})}
         onRenameFolder={(folder) => setFolderDialog({ folder })} onMove={setMovingDocument}
-        onHelp={() => { changeCanvasView(false); setTutorialWelcome('help'); }}
+        onHelp={() => setTutorialWelcome('help')}
       /> : <CanvasWorkspace
         title={rootTitle} description={rootProblem?.description} rootName={rootFrameName}
         onRenameTitle={rootCustom && !tutorial ? renameCanvasTitle : undefined}
         tutorial={tutorial} onExitTutorial={exitTutorial} onHelp={() => setTutorialWelcome('help')}
         onTutorialPan={() => advanceTutorial('pan', 'group')} onTutorialGroupMove={() => advanceTutorial('group', 'connect')}
+        onTutorialContinue={() => {
+          if (tutorial?.step === 'assistant') advanceTutorial('assistant', 'performance');
+          else if (tutorial?.step === 'performance') advanceTutorial('performance', 'originality');
+          else if (tutorial?.step === 'originality') advanceTutorial('originality', 'done');
+        }}
         documents={libraryDocuments} documentId={activeDocument?.id ?? null}
         onSelectDocument={switchCanvasDocument} onNewCanvas={() => setDocumentDialog({})} onCanvasHome={openHome}
         problems={problems} activeId={rootId} mode={rootMode} theme={theme}
@@ -1003,7 +1060,7 @@ export function App({ canvas = false, openTutorial = false, initialCanvasHome = 
           onSave={(next) => { changeDraft(next); setInputsOpen(false); setFunctionInput(undefined); }} />
       )}
       <LlmSettingsModal
-        open={settingsOpen} onClose={() => setSettingsOpen(false)} config={model}
+        open={settingsOpen} tutorial={tutorial?.step === 'assistant'} onClose={() => setSettingsOpen(false)} config={model}
         onSave={(next) => { setModel(next); saveStorage(MODEL_KEY, next); }}
       />
       {documentDialog && <CanvasDocumentDialog document={documentDialog.document} initialName={`画布 ${canvasDocuments.length + 1}`}
@@ -1032,7 +1089,7 @@ export function App({ canvas = false, openTutorial = false, initialCanvasHome = 
           moveCanvasDocument(movingDocument.id, destination);
           setMovingDocument(undefined);
         }} />}
-      {tutorialWelcome && !canvasHome && <CanvasTutorialWelcome first={tutorialWelcome === 'first'} active={Boolean(tutorial)}
+      {tutorialWelcome && <CanvasTutorialWelcome first={tutorialWelcome === 'first'} active={Boolean(tutorial)}
         onStart={startTutorial} onClose={closeTutorialWelcome} />}
     </div>
   );

@@ -395,7 +395,8 @@
   content: ""; position: absolute; inset: 6px; border-inline-end: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
   background: var(--surface-solid);
 }
-.board-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.board-wires { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.board-wire-halo { fill: none; stroke: var(--base); stroke-width: 6px; vector-effect: non-scaling-stroke; stroke-linecap: butt; }
 .board-wire { fill: none; stroke: var(--accent); stroke-width: 2.3px; opacity: .78; vector-effect: non-scaling-stroke; }
 .board-wire-arrow { fill: var(--accent); }
 .board-wire[data-flowing="true"] { stroke-width: 3px; opacity: 1; stroke-dasharray: 7 5; animation: board-flow 650ms linear infinite; }

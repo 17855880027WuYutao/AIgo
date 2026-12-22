@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { CodeXml, GripVertical } from 'lucide-react';
-import type { Connection, FrameGeometry } from './canvasBoard';
+import type { Connection, FrameGeometry, FunctionGroup } from './canvasBoard';
+import { directWire, groupBounds, wireRoute } from './wireRouting';
 import { BOARD_GEOMETRY_EVENT, frameMotionLayer, previewBoardMove } from './boardMotion';
 
 export function CanvasNameInput({ name, label, className, onSave, onClose }: {
@@ -160,38 +161,8 @@ export function BoardFrame({ id, name, geometry, root = false, selected, resizab
   </section>;
 }
 
-function curve(x1: number, y1: number, x2: number, y2: number) {
-  const span = Math.min(160, Math.max(35, Math.abs(x2 - x1) * .46, Math.abs(y2 - y1) * .21));
-  return `M ${x1} ${y1} C ${x1 + span} ${y1} ${x2 - span} ${y2} ${x2} ${y2}`;
-}
-
-type FrameBounds = { id?: string; left: number; right: number; top: number; bottom: number };
-
-function wireRoute(x1: number, y1: number, x2: number, y2: number, from: string, to: string,
-  frames: FrameBounds[], index: number) {
-  const left = Math.min(x1, x2);
-  const right = Math.max(x1, x2);
-  const top = Math.min(y1, y2);
-  const bottom = Math.max(y1, y2);
-  const across = frames.filter((frame) => frame.id !== from && frame.id !== to && frame.left < right
-    && frame.right > left && frame.top < bottom + 18 && frame.bottom > top - 18);
-  if (x2 >= x1 && !across.length) return curve(x1, y1, x2, y2);
-
-  const edgeFrames = frames.filter((frame) => frame.id === from || frame.id === to);
-  const lane = Math.min(top, ...[...across, ...edgeFrames].map((frame) => frame.top)) - 32 - (index % 5) * 12;
-  const shoulder = x2 > x1 ? Math.max(10, Math.min(25, (x2 - x1) / 8)) : 27;
-  const depart = x1 + shoulder;
-  const approach = x2 - shoulder;
-  const direction = depart <= approach ? 1 : -1;
-  const radius = Math.min(14, Math.abs(approach - depart) / 3);
-  return `M ${x1} ${y1} Q ${depart} ${y1} ${depart} ${y1 - 20}
-    L ${depart} ${lane + radius} Q ${depart} ${lane} ${depart + radius * direction} ${lane}
-    L ${approach - radius * direction} ${lane} Q ${approach} ${lane} ${approach} ${lane + radius}
-    L ${approach} ${y2 - 20} Q ${approach} ${y2} ${x2} ${y2}`;
-}
-
-export function BoardWires({ links, revision, runningNode, source, target }: {
-  links: Connection[]; revision: string; runningNode?: string; source?: string; target?: string;
+export function BoardWires({ links, groups, revision, runningNode, source, target }: {
+  links: Connection[]; groups: FunctionGroup[]; revision: string; runningNode?: string; source?: string; target?: string;
 }) {
   const layer = useRef<SVGSVGElement>(null);
   const pending = useRef<SVGPathElement>(null);
@@ -213,7 +184,8 @@ export function BoardWires({ links, revision, runningNode, source, target }: {
         return { id: frame.dataset.component, left: (box.left - origin.left) / scale, right: (box.right - origin.left) / scale,
           top: (box.top - origin.top) / scale, bottom: (box.bottom - origin.top) / scale };
       });
-      setPaths(links.flatMap(({ from, to, parameter }, index) => {
+      const boundaries = groupBounds(frames, groups, Math.max(23, 8 / scale));
+      setPaths(links.flatMap(({ from, to, parameter }) => {
         const output = ports.get(`${from}:out`)?.getBoundingClientRect();
         const input = (destinations.get(JSON.stringify([to, parameter])) ?? ports.get(`${to}:in`))?.getBoundingClientRect();
         if (!output || !input) return [];
@@ -221,7 +193,7 @@ export function BoardWires({ links, revision, runningNode, source, target }: {
         const x2 = (input.left + input.width / 2 - origin.left) / scale;
         const y1 = (output.top + output.height / 2 - origin.top) / scale;
         const y2 = (input.top + input.height / 2 - origin.top) / scale;
-        return [{ id: JSON.stringify([from, to, parameter]), d: wireRoute(x1, y1, x2, y2, from, to, frames, index), from, to, parameter }];
+        return [{ id: JSON.stringify([from, to, parameter]), d: wireRoute(x1, y1, x2, y2, from, to, frames, boundaries), from, to, parameter }];
       }));
     }
     measure();
@@ -233,7 +205,7 @@ export function BoardWires({ links, revision, runningNode, source, target }: {
       resize.disconnect();
       node.removeEventListener(BOARD_GEOMETRY_EVENT, measure);
     };
-  }, [links, revision]);
+  }, [links, groups, revision]);
   useLayoutEffect(() => {
     const layerNode = layer.current?.parentElement;
     const path = pending.current;
@@ -251,7 +223,7 @@ export function BoardWires({ links, revision, runningNode, source, target }: {
       const inside = (picked ?? hit)?.getBoundingClientRect();
       const endX = inside ? inside.left + inside.width / 2 : clientX;
       const endY = inside ? inside.top + inside.height / 2 : clientY;
-      path.setAttribute('d', curve((out.left + out.width / 2 - scene.left) / scale,
+      path.setAttribute('d', directWire((out.left + out.width / 2 - scene.left) / scale,
         (out.top + out.height / 2 - scene.top) / scale, (endX - scene.left) / scale, (endY - scene.top) / scale));
       path.dataset.snapped = String(Boolean(inside));
     }
@@ -265,6 +237,7 @@ export function BoardWires({ links, revision, runningNode, source, target }: {
     <defs><marker id={arrow} viewBox="0 0 7 7" markerWidth="5.4" markerHeight="5.4" refX="6" refY="3.5" orient="auto">
       <path className="board-wire-arrow" d="M 0 0 L 7 3.5 L 0 7 Z" />
     </marker></defs>
+    {paths.map(({ id, d }) => <path key={`halo-${id}`} className="board-wire-halo" d={d} />)}
     {paths.map(({ id, d, from, to, parameter }) => <path key={id} className="board-wire" d={d} data-from={from} data-to={to} data-flowing={runningNode === to}
       markerEnd={`url(#${arrow})`}>{parameter && <title>{parameter}</title>}</path>)}
     {source && <path className="board-wire-preview" ref={pending} />}

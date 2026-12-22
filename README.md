@@ -15,9 +15,11 @@ AlgoPulse 是 Python 算法学习画布，支持独立运行函数与完整脚�
 
 ### Windows 一键启动
 
-从 [Windows 发行页](https://github.com/17855880027WuYutao/AIgo/releases/tag/v1.0.0-windows) 下载 `AlgoPulse-Windows-x64.exe`，双击后会自动在默认浏览器打开画布。支持 64 位 Windows 10 和 11，应用已内置 Node.js 和 Python。右下角托盘菜单可以重新打开画布或退出服务。
+从 [Windows 发行页](https://github.com/17855880027WuYutao/AIgo/releases/latest) 下载 `AlgoPulse-Windows-x64.exe`，双击后会自动在默认浏览器打开画布。支持 64 位 Windows 10 和 11，应用已内置 Node.js 和 Python。右下角托盘菜单可以重新打开画布或退出服务。
 
 桌面版使用固定的 [本机画布地址](http://127.0.0.1:17852/?workspace=canvas&view=home)。旧地址上的画布可先导出 `.algopulse` 文件，再在新地址的主页导入。
+
+首次打开首页时会显示可跳过的新手教程。主页预置六张可运行的 Python 画布，覆盖多函数数据流、查找、排序、链表、递归、树和交互输入。教程会高亮 API 配置、AI 助教、性能分析与原创度面板的操作入口。
 
 ### 从源码启动
 

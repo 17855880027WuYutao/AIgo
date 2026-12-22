@@ -52,6 +52,7 @@ interface Props {
   onHelp: () => void;
   onTutorialPan: () => void;
   onTutorialGroupMove: () => void;
+  onTutorialContinue: () => void;
   documents: CanvasDocument[];
   documentId: string | null;
   onSelectDocument: (id: string | null) => void;
@@ -100,7 +101,7 @@ interface Props {
 }
 
 export function CanvasWorkspace({
-  tutorial, onExitTutorial, onHelp, onTutorialPan, onTutorialGroupMove,
+  tutorial, onExitTutorial, onHelp, onTutorialPan, onTutorialGroupMove, onTutorialContinue,
   documents, documentId, onSelectDocument, onNewCanvas, onCanvasHome,
   title, onRenameTitle, description, rootName, problems, activeId, mode, theme, running, runningNode, loadError, runStatus, hasTrace, canRun,
   panel, editor, results, history, insights, tutor, onPanel, onSelect, onCustom, onMode, onExample, onToggleTheme,
@@ -257,7 +258,7 @@ export function CanvasWorkspace({
 
   function showPalette(fromKeyboard = false) {
     if (dialog.current?.open) return;
-    setQuery('');
+    setQuery(tutorial?.step === 'assistant' ? '伴学设置' : '');
     setExpandedCategories([]);
     setActiveCommand(0);
     if (dialog.current) {
@@ -692,6 +693,24 @@ export function CanvasWorkspace({
   const canDock = isInspector && docked && panel !== null;
   const layoutKey = JSON.stringify([title, renamingTitle, rootFrame,
     board.blocks.map((block) => [block.id, frameGeometry(block.id, block.geometry)])]);
+  useEffect(() => {
+    if (tutorial?.step !== 'performance' || panel !== 'results' || running) return;
+    const frame = requestAnimationFrame(() => {
+      workspace.current?.querySelector('.performance-panel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [tutorial?.step, panel, running]);
+
+  const tutorialActions = tutorial?.step === 'assistant' ? [
+    { label: '伴学设置', onClick: onSettings },
+    { label: '读代码助教', onClick: () => onPanel('tutor') },
+  ] : tutorial?.step === 'performance' ? [
+    { label: '定位平方函数', onClick: locateTutorial },
+    { label: '打开运行检查器', onClick: () => onPanel('results') },
+  ] : tutorial?.step === 'originality' ? [
+    { label: '打开编码分析', onClick: () => onPanel('insights') },
+  ] : [];
+
   const runName = board.blocks.find((block) => block.id === selectedComponent)?.name ?? board.rootName ?? title;
 
   return (
@@ -775,7 +794,7 @@ export function CanvasWorkspace({
               blocks: current.blocks.map((item) => item.id === block.id ? { ...item, name } : item) }))}>
             {renderBlock(block)}
           </BoardFrame>)}
-          <BoardWires links={connections} revision={layoutKey} runningNode={runningNode}
+          <BoardWires links={connections} groups={boardGroups} revision={layoutKey} runningNode={runningNode}
             source={linkSource} target={picker?.id} />
           <BoardGroupFrames groups={boardGroups} selection={selection} revision={layoutKey}
             onSelect={(group, extend) => extend ? toggleFrames(group.members)
@@ -788,7 +807,7 @@ export function CanvasWorkspace({
           style={{ left: selectionBox.x, top: selectionBox.y, width: selectionBox.width, height: selectionBox.height }} />}
       </main>
       </CanvasAnnotations>
-      {tutorial && <CanvasTutorialGuide step={tutorial.step} onExit={onExitTutorial}
+      {tutorial && <CanvasTutorialGuide step={tutorial.step} onExit={onExitTutorial} onContinue={onTutorialContinue} actions={tutorialActions}
         groupReady={boardGroups.some(isTutorialGroup)}
         onLocate={['group', 'connect', 'inspect', 'fix'].includes(tutorial.step) ? locateTutorial : undefined} />}
 
@@ -951,7 +970,7 @@ export function CanvasWorkspace({
               {expanded && items.map((item) => {
                 const { label, Icon, keys, action } = item;
                 const index = matches.indexOf(item);
-                return <button key={label} type="button" className="canvas-palette-item" data-active={activeCommand === index}
+                return <button key={label} type="button" className="canvas-palette-item" data-active={activeCommand === index} data-tutorial-command={tutorial?.step === 'assistant' && label === '伴学设置'}
                   onMouseEnter={() => setActiveCommand(index)} onClick={() => invoke(action)}>
                   <Icon size={17} /><span>{label}</span>{keys && <kbd>{keys}</kbd>}
                 </button>;

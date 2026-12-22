@@ -46,3 +46,37 @@
 @media (max-width: 650px) {
   .canvas-tutorial-guide { bottom: calc(max(var(--side), env(safe-area-inset-bottom)) + 61px); }
 }
+
+.tutorial-target-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 3px; }
+.tutorial-target-actions .quiet-button {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 4px 9px;
+  color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent);
+  font-size: 12px; font-weight: 650;
+}
+.canvas-workspace[data-tutorial-step="assistant"] .canvas-command-trigger:not(.canvas-help),
+.canvas-workspace[data-tutorial-step="assistant"] .canvas-inspector-tools [aria-label="读代码助教"],
+.canvas-workspace[data-tutorial-step="assistant"] .canvas-palette-item[data-tutorial-command="true"],
+.canvas-workspace[data-tutorial-step="performance"] .canvas-run .canvas-play,
+.canvas-workspace[data-tutorial-step="performance"] .performance-panel > summary,
+.canvas-workspace[data-tutorial-step="performance"] .performance-metrics button,
+.canvas-workspace[data-tutorial-step="originality"] .canvas-inspector-tools [aria-label="编码分析"],
+.canvas-workspace[data-tutorial-step="originality"] .insights-originality,
+.canvas-workspace[data-tutorial-step="originality"] .insights-sources,
+.canvas-workspace:is([data-tutorial-step="assistant"], [data-tutorial-step="performance"], [data-tutorial-step="originality"]) .canvas-run [aria-label="运行检查器"],
+dialog[data-tutorial-api="true"] [data-tutorial-api-key="true"] input,
+dialog[data-tutorial-api="true"] .modal-footer button {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--accent-soft);
+  animation: tutorial-target-glow 1.8s ease-in-out 3;
+}
+.tutorial-api-note {
+  padding: 9px 11px; border: 1px solid var(--accent); border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent); font-size: 12px; line-height: 1.5; margin-bottom: 8px;
+}
+.canvas-workspace[data-tutorial-step="performance"] .performance-panel { scroll-margin: 12px; }
+@keyframes tutorial-target-glow {
+  50% { box-shadow: 0 0 0 7px var(--accent-soft); outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-workspace[data-tutorial-step] *, dialog[data-tutorial-api="true"] * { animation: none !important; }
+}

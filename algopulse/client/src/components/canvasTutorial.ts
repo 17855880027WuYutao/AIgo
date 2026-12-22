@@ -8,7 +8,7 @@ export const TUTORIAL_SQUARE = 'tutorial-square';
 export const TUTORIAL_COUNT = 'tutorial-count';
 export const TUTORIAL_SUMMARY = 'tutorial-summary';
 
-export const TUTORIAL_STEPS = ['pan', 'group', 'connect', 'run', 'inspect', 'trace', 'fix', 'verify'] as const;
+export const TUTORIAL_STEPS = ['pan', 'group', 'connect', 'run', 'inspect', 'trace', 'fix', 'verify', 'assistant', 'performance', 'originality'] as const;
 export type TutorialStep = typeof TUTORIAL_STEPS[number] | 'done';
 export type TutorialSession = { id: string; step: TutorialStep; draft: Draft; board: FunctionBoard; history: Record<string, Attempt[]> };
 
@@ -35,7 +35,7 @@ export function createCanvasTutorial(): TutorialSession {
       root: { x: 0, y: 20, width: 380 },
       blocks: [
         {
-          id: TUTORIAL_SQUARE, name: '逐个平方', geometry: { x: 620, y: 85, width: 426 },
+          id: TUTORIAL_SQUARE, name: '逐个平方', geometry: { x: 745, y: 85, width: 426 },
           draft: {
             entryPoint: 'square_all', code: referenceCode.replace('value * value', 'value + value'),
             input: '{"values":[2,4,6]}', referenceCode,
@@ -43,11 +43,11 @@ export function createCanvasTutorial(): TutorialSession {
           },
         },
         {
-          id: TUTORIAL_COUNT, name: '统计数量', geometry: { x: 620, y: 355, width: 426 },
+          id: TUTORIAL_COUNT, name: '统计数量', geometry: { x: 745, y: 355, width: 426 },
           draft: { entryPoint: 'count_values', code: 'def count_values(values):\n    return len(values)\n', input: '{"values":[2,4,6]}' },
         },
         {
-          id: TUTORIAL_SUMMARY, name: '合并成结果', geometry: { x: 1110, y: 223, width: 394 },
+          id: TUTORIAL_SUMMARY, name: '合并成结果', geometry: { x: 1290, y: 223, width: 430 },
           draft: {
             entryPoint: 'summarize', code: 'def summarize(squares, count):\n    return {\n        "平方结果": squares,\n        "合计": sum(squares),\n        "数量": count,\n    }\n',
             input: '{}',
